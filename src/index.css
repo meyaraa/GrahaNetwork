@@ -1,0 +1,347 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "tailwindcss";
+
+@theme {
+  --color-brand-navy: #050810;
+  --color-brand-navy-mid: #081326;
+  --color-brand-navy-light: #0d1b33;
+  --color-brand-navy-elevated: #10203a;
+
+  --color-brand-red: #e53935;
+  --color-brand-red-bright: #ff4444;
+  --color-brand-red-dim: rgba(229, 57, 53, 0.15);
+
+  --color-brand-text: #f8fafc;
+  --color-brand-muted: #94a3b8;
+
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-brand-navy-mid);
+  color: var(--color-brand-text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Fixed film grain — pointer-events none, no scroll repaint */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 128px 128px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Network grid — parallax layer */
+.network-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* GPU acceleration for animated elements */
+.hero-visual,
+.hero-ring,
+.hero-orbit-dot,
+.hero-orbit-dot-b,
+.hero-float-a,
+.hero-float-b,
+.hero-float-c,
+.hero-speed-badge,
+.hero-bg-glow,
+.hero-mouse-d1,
+.hero-mouse-d2,
+.hero-mouse-d3 {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* Ambient red field */
+.ambient-red {
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 50%,
+    rgba(229, 57, 53, 0.12) 0%,
+    transparent 70%
+  );
+}
+
+/* Signal ring animation */
+@keyframes signal-pulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.92);
+    opacity: 0.6;
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg) translateX(var(--orbit-r, 80px)) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(var(--orbit-r, 80px)) rotate(-360deg);
+  }
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+/* Network shimmer — travels across the grid */
+@keyframes network-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Card border glow pulse */
+@keyframes card-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(229, 57, 53, 0);
+  }
+  50% {
+    box-shadow: 0 0 24px 2px rgba(229, 57, 53, 0.18);
+  }
+}
+
+/* Dot travel along path (CSS fallback) */
+@keyframes path-travel {
+  0% { offset-distance: 0%; opacity: 0; }
+  5% { opacity: 1; }
+  95% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+/* Subtle gradient sweep for the hero badge */
+@keyframes badge-sweep {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+.animate-signal-pulse {
+  animation: signal-pulse 4s var(--ease-smooth) infinite;
+}
+
+.animate-orbit {
+  animation: orbit var(--orbit-duration, 12s) linear infinite;
+}
+
+.animate-float-y {
+  animation: float-y 5s var(--ease-smooth) infinite;
+}
+
+.animate-flow-dash {
+  animation: flow-dash 3s linear infinite;
+}
+
+.animate-card-glow {
+  animation: card-glow 3s ease infinite;
+}
+
+/* Hero badge shimmer sweep */
+.hero-badge {
+  background-size: 200% auto;
+  transition: background-position 0.4s ease;
+}
+
+/* Stat card hover micro-lift */
+.hero-float-a > div,
+.hero-float-b > div,
+.hero-float-c > div {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.35s ease;
+}
+
+.hero-float-a > div:hover,
+.hero-float-b > div:hover,
+.hero-float-c > div:hover {
+  transform: scale(1.04) translateY(-2px);
+}
+
+/* ── Features bento section ──────────────────────────────── */
+
+/* GPU layer for bento cards */
+.ft-card {
+  will-change: transform;
+  transform: translateZ(0);
+  transition: border-color 0.35s ease;
+}
+
+.ft-card:hover {
+  border-color: rgba(229, 57, 53, 0.22);
+}
+
+/* Fiber concentric rings — start fully visible */
+.ft-fiber-ring {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+/* Support chat bubbles — GSAP animates these in */
+.ft-msg {
+  will-change: transform, opacity;
+}
+
+/* Stat strip entrance */
+.ft-stat {
+  will-change: transform, opacity;
+  transition: border-color 0.35s ease, background 0.35s ease;
+}
+
+.ft-stat:hover {
+  border-color: rgba(229, 57, 53, 0.2);
+  background: rgba(13, 27, 51, 0.7);
+}
+
+/* Map ping rings */
+.ft-map-ping,
+.ft-map-ping2 {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+/* Bento icon wrap transition */
+.ft-icon-wrap {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-signal-pulse,
+  .animate-orbit,
+  .animate-float-y,
+  .animate-flow-dash {
+    animation: none;
+  }
+}
+
+/* ── Pricing section ────────────────────────────────────────── */
+
+/* GPU compositing for all pricing cards */
+.pr-card {
+  will-change: transform;
+  transform: translateZ(0);
+  transition: border-color 0.35s ease;
+}
+
+/* Speed bar base — GSAP animates width from 0 */
+.pr-speed-bar {
+  will-change: width;
+  transform: translateZ(0);
+}
+
+/* Bottom edge glow */
+.pr-border-glow {
+  will-change: opacity;
+}
+
+/* CTA button GPU layer */
+.pr-cta {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* Icon GPU layer */
+.pr-icon {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* Popular card subtle animated glow pulse */
+@keyframes popular-glow {
+  0%, 100% { opacity: 0.85; }
+  50%       { opacity: 1; }
+}
+
+.pr-card-popular > div > div:first-child {
+  animation: popular-glow 3s ease infinite;
+}
+
+/* Trust stat hover */
+.pr-stat {
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+.pr-stat:hover {
+  border-color: rgba(229, 57, 53, 0.18);
+  background: rgba(13, 27, 51, 0.6);
+}
+
+/* ── Marquee animations ─────────────────────────────────────── */
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes marquee-reverse {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.animate-marquee {
+  animation: marquee 35s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marquee-reverse 35s linear infinite;
+}
+
+/* Pause animation on hover */
+.marquee-container:hover .animate-marquee,
+.marquee-container:hover .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+
+
